@@ -1,0 +1,10 @@
+# Fichiers locaux à ne jamais envoyer sur Vercel
+.env
+.env.*
+!.env.example
+storage/
+public/uploads/
+.next/
+node_modules/
+.claude/
+*.log

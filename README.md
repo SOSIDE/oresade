@@ -52,6 +52,12 @@ En local, sans `BLOB_READ_WRITE_TOKEN`, les fichiers envoyés vont dans `public/
 5. Ouvrez `https://votre-site/console/setup` pour créer le compte administrateur. Vous pouvez aussi lancer `npm run db:seed` en local en pointant sur la base de production.
 6. Dans le tableau de bord, supprimez les **données de démonstration** avant le lancement officiel.
 
+## Performances et réseau
+
+- La base Neon est hébergée à **us-east-2 (Ohio)**. Sur Vercel, gardez la région des fonctions par défaut, **Washington (iad1)**, qui est proche : chaque requête prend alors quelques millisecondes. Ce réglage se trouve dans Settings > Functions > Region.
+- En développement local depuis une connexion lente, chaque requête vers Neon peut prendre plusieurs secondes : lors des tests, l'ouverture de la connexion TCP prenait 1,8 s et la négociation TLS plus de 15 s. Le `.env` local contient donc des délais élargis (`connect_timeout=60&pool_timeout=90&connection_limit=20`). Pour développer confortablement hors ligne, vous pouvez aussi pointer `DATABASE_URL` vers le PostgreSQL installé sur le poste.
+- En production, les pages publiques sont mises en cache (ISR, 60 s) et rafraîchies automatiquement à chaque modification faite dans la console.
+
 ## Notes techniques
 
 - **Envoi de fichiers sur Vercel :** le navigateur envoie directement vers Vercel Blob (`@vercel/blob/client`), ce qui contourne la limite de 4,5 Mo des fonctions serverless. Le serveur ne fait que délivrer un jeton, après avoir vérifié la session, l'extension et la taille.
