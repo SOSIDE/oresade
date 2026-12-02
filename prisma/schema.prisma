@@ -1,0 +1,158 @@
+// Schéma de la base de données ORESADE (PostgreSQL / Neon)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")          // connexion « pooled » (Neon)
+  directUrl = env("DATABASE_URL_UNPOOLED") // connexion directe pour les migrations
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+}
+
+enum ArticleStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum Domain {
+  EDUCATION
+  SANTE
+  AGRO
+  AVEC
+  ENVIRONNEMENT
+}
+
+enum ProjectStatus {
+  PLANIFIE
+  EN_COURS
+  TERMINE
+}
+
+enum ReportCategory {
+  ANNUEL
+  NARRATIF
+  FINANCIER
+  AUDIT
+  EVALUATION
+  INSTITUTIONNEL
+  AUTRE
+}
+
+enum Visibility {
+  PUBLIC
+  PRIVE
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(EDITOR)
+  createdAt    DateTime  @default(now())
+  lastLoginAt  DateTime?
+  articles     Article[]
+  reports      Report[]
+}
+
+model Setting {
+  key   String @id
+  value String
+}
+
+model Article {
+  id          String        @id @default(cuid())
+  title       String
+  slug        String        @unique
+  category    String        @default("Actualité")
+  excerpt     String?
+  body        String        @default("")
+  coverUrl    String?
+  status      ArticleStatus @default(DRAFT)
+  publishedAt DateTime?
+  authorId    String?
+  author      User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  isDemo      Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([status, publishedAt])
+}
+
+model Project {
+  id                   String        @id @default(cuid())
+  title                String
+  slug                 String        @unique
+  code                 String?
+  domain               Domain
+  status               ProjectStatus @default(EN_COURS)
+  summary              String?
+  description          String        @default("")
+  territory            String?
+  locationName         String?
+  lat                  Float?
+  lng                  Float?
+  startDate            DateTime?
+  endDate              DateTime?
+  budget               Float?
+  currency             String        @default("USD")
+  donor                String?
+  partners             String?
+  beneficiariesTarget  Int?
+  beneficiariesReached Int?
+  womenPct             Int?
+  coverUrl             String?
+  published            Boolean       @default(true)
+  isDemo               Boolean       @default(false)
+  reports              Report[]
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  @@index([domain, status])
+}
+
+model Report {
+  id           String         @id @default(cuid())
+  title        String
+  description  String?
+  category     ReportCategory @default(AUTRE)
+  year         Int?
+  projectId    String?
+  project      Project?       @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  fileUrl      String // URL Vercel Blob, ou « local:<chemin> » en développement
+  originalName String
+  mime         String?
+  size         Int?
+  visibility   Visibility     @default(PUBLIC)
+  downloads    Int            @default(0)
+  uploadedById String?
+  uploadedBy   User?          @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime       @default(now())
+
+  @@index([projectId])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String?
+  body      String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  ip        String
+  createdAt DateTime @default(now())
+
+  @@index([ip, createdAt])
+}

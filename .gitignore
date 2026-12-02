@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Fichiers envoyés en développement local
+/storage/
+/public/uploads/
+!.env.example

@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Site web ORESADE
 
-## Getting Started
+Site public et console d'administration de l'**Organisation pour la Résilience, la Santé et le Développement Éducatif** (Bukavu, Sud-Kivu, RDC).
 
-First, run the development server:
+**Stack :** Next.js 15 (App Router) · Prisma 6 · PostgreSQL (Neon) · Vercel · Vercel Blob · shadcn/ui · Tailwind CSS 4 · Leaflet / OpenStreetMap.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Fonctionnalités
+
+**Site public**
+- Accueil : chiffres clés calculés depuis la base, 5 domaines, carte des projets, projets et actualités récents.
+- **Projets & carte** : carte interactive Leaflet (points colorés par domaine), filtres par domaine, statut, territoire et recherche, indicateurs de la sélection (bénéficiaires, budget, rapports), popups détaillés et fiche complète de chaque projet avec ses rapports.
+- Actualités (catégories, pagination), Rapports (filtres par catégorie et année, compteur de téléchargements), Qui sommes-nous (vision, mission, valeurs, organigramme), Domaines, Contact (formulaire anti-spam).
+- API JSON publique des projets : `/api/projets`.
+
+**Console** (`/console`)
+- Tableau de bord : statistiques, carte, derniers messages et rapports, suppression des données de démonstration en un clic.
+- Articles : éditeur Markdown avec aperçu, image de couverture, brouillon / publié / programmé.
+- Projets : toutes les données (domaine, statut, budget, bailleur, partenaires, bénéficiaires, % femmes, dates). On place le projet en **cliquant sur la carte**.
+- Rapports : **envoi de fichiers** PDF, Word, Excel, PowerPoint, CSV ou ZIP (50 Mo maximum) avec barre de progression, liaison à un projet, visibilité **publique** ou **privée**.
+- Messages du formulaire de contact, paramètres du site (textes, coordonnées, réseaux sociaux, carte), utilisateurs (rôles Administrateur / Éditeur).
+
+**Sécurité :** mots de passe hachés (bcrypt), session signée (JWT httpOnly), console protégée par middleware et contrôle dans chaque action serveur, limitation des tentatives de connexion (5 par 15 minutes), validation zod, Markdown rendu sans HTML brut, contrôle des types et tailles de fichiers, rapports privés servis uniquement aux utilisateurs connectés.
+
+## Démarrage en local
+
+Prérequis : Node.js 20 ou plus récent, une base Neon.
+
+1. Dans Vercel > **Storage** > **Create Database** > **Neon**, créez une base, puis copiez `DATABASE_URL` et `DATABASE_URL_UNPOOLED` dans le fichier `.env`. Ce fichier est déjà créé avec un `AUTH_SECRET` et un compte administrateur de test.
+2. Lancez :
+   ```bash
+   npm install
+   npm run db:migrate     # crée les tables
+   npm run db:seed        # compte admin (.env) + 9 projets et 3 articles de démonstration
+   npm run dev
+   ```
+3. Ouvrez http://localhost:3000. La console est sur http://localhost:3000/console. L'identifiant et le mot de passe de test sont `SEED_ADMIN_EMAIL` et `SEED_ADMIN_PASSWORD` dans `.env`.
+
+Si aucun compte n'existe, `/console` redirige vers `/console/setup` pour créer le premier administrateur.
+
+En local, sans `BLOB_READ_WRITE_TOKEN`, les fichiers envoyés vont dans `public/uploads/images` (images) et `storage/reports` (rapports, non publics).
+
+## Déploiement sur Vercel
+
+1. Poussez le dossier sur GitHub, puis **importez-le** dans Vercel (le framework Next.js est détecté automatiquement).
+2. Dans **Storage**, reliez au projet :
+   - une base **Neon**, qui ajoute `DATABASE_URL` et `DATABASE_URL_UNPOOLED` ;
+   - un **Blob store**, qui ajoute `BLOB_READ_WRITE_TOKEN`.
+3. Dans **Settings > Environment Variables**, ajoutez :
+   - `AUTH_SECRET` : 32 caractères aléatoires ou plus, par exemple générés avec `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` ;
+   - `NEXT_PUBLIC_SITE_URL` : l'adresse publique du site.
+4. Déployez. La commande `build` applique automatiquement les migrations (`prisma migrate deploy`).
+5. Ouvrez `https://votre-site/console/setup` pour créer le compte administrateur. Vous pouvez aussi lancer `npm run db:seed` en local en pointant sur la base de production.
+6. Dans le tableau de bord, supprimez les **données de démonstration** avant le lancement officiel.
+
+## Notes techniques
+
+- **Envoi de fichiers sur Vercel :** le navigateur envoie directement vers Vercel Blob (`@vercel/blob/client`), ce qui contourne la limite de 4,5 Mo des fonctions serverless. Le serveur ne fait que délivrer un jeton, après avoir vérifié la session, l'extension et la taille.
+- **Rapports privés :** le fichier est stocké sur Blob avec un nom aléatoire non devinable, et son adresse n'est jamais montrée au public. Le téléchargement passe par `/api/rapports/[id]`, qui vérifie la session.
+- **Fuseau horaire :** les dates de publication saisies dans la console sont à l'heure de Bukavu (UTC+2).
+- **Modifier le schéma :** éditez `prisma/schema.prisma`, puis lancez `npx prisma migrate dev --name description` en local.
+
+## Structure
+
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+prisma/              schéma, migrations, seed (données de démo)
+src/app/(site)/      pages publiques
+src/app/console/     console (login, setup, (panel)/…)
+src/app/api/         upload, téléchargement des rapports, API projets
+src/components/      ui (shadcn), site, console, map (Leaflet)
+src/lib/             prisma, auth/session, stockage, paramètres, constantes
+```
