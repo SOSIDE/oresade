@@ -1,14 +1,15 @@
-import Image from "next/image"
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
-      <Image src="/img/emblem.png" alt="" width={120} height={114} />
-      <h1 className="text-3xl font-bold text-navy">Page introuvable</h1>
-      <p className="text-muted-foreground">La page demandée n'existe pas ou a été déplacée.</p>
-      <Button asChild className="bg-brand hover:bg-brand-dark"><Link href="/">Retour à l'accueil</Link></Button>
+    <div className="flex min-h-screen flex-col items-center justify-center px-5 text-center">
+      <p className="t-eyebrow text-brand-dark">Erreur 404</p>
+      <h1 className="t-hero mt-3 text-ink">Cette page n'existe pas.</h1>
+      <p className="t-lead mt-4 max-w-[30rem]">Elle a peut-être été déplacée, ou le lien est incomplet.</p>
+      <div className="mt-8 flex flex-wrap justify-center gap-x-7 gap-y-3 text-[17px]">
+        <Link href="/" className="link-more">Revenir à l'accueil ›</Link>
+        <Link href="/projets" className="link-more">Voir la carte des projets ›</Link>
+      </div>
     </div>
   )
 }

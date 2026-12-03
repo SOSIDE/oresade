@@ -1,53 +1,58 @@
 import Image from "next/image"
 import Link from "next/link"
-import { Mail, MapPin, Phone } from "lucide-react"
 import type { Settings } from "@/lib/settings"
 import { NAV } from "@/lib/nav"
 
 export function SiteFooter({ s }: { s: Settings }) {
   const socials = [
-    { href: s.facebook, label: "Facebook", short: "f" },
-    { href: s.linkedin, label: "LinkedIn", short: "in" },
-    { href: s.youtube, label: "YouTube", short: "▶" },
-    { href: s.x, label: "X", short: "X" },
+    { href: s.facebook, label: "Facebook" },
+    { href: s.linkedin, label: "LinkedIn" },
+    { href: s.youtube, label: "YouTube" },
+    { href: s.x, label: "X" },
   ].filter((x) => x.href)
   return (
-    <footer className="bg-navy-dark text-slate-300">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
-        <div className="space-y-4 lg:col-span-2">
-          <Image src="/img/logo_horizontal_blanc.png" alt="ORESADE" width={240} height={56} className="h-12 w-auto" />
-          <p className="max-w-md text-sm leading-6 text-slate-400">{s.site_fullname}. ONG/ASBL de droit congolais, humanitaire et apolitique, au service des communautés vulnérables du Sud-Kivu.</p>
-          {socials.length > 0 && (
-            <div className="flex gap-2">
-              {socials.map(({ href, label, short }) => (
-                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className="flex size-9 items-center justify-center rounded-full bg-white/10 text-sm font-bold text-white hover:bg-brand">
-                  {short}
-                </a>
+    <footer className="bg-canvas text-[12px] leading-[1.5] text-ink-2">
+      <div className="mx-auto max-w-[1080px] px-5 pt-10 pb-8">
+        <p className="border-b border-hairline pb-6 text-ink-2">
+          L'ORESADE est une organisation non gouvernementale de droit congolais, humanitaire et apolitique, née à Bukavu.
+          Les projets présentés sur ce site sont mis en œuvre avec les communautés du Sud-Kivu et leurs partenaires.
+        </p>
+        <div className="grid gap-8 py-8 sm:grid-cols-3">
+          <div>
+            <h2 className="mb-2.5 font-semibold text-ink">Explorer</h2>
+            <ul className="space-y-2">
+              {NAV.slice(1, 5).map((n) => (
+                <li key={n.href}><Link href={n.href} className="hover:text-ink hover:underline">{n.label}</Link></li>
               ))}
-            </div>
-          )}
+            </ul>
+          </div>
+          <div>
+            <h2 className="mb-2.5 font-semibold text-ink">Transparence</h2>
+            <ul className="space-y-2">
+              <li><Link href="/rapports" className="hover:text-ink hover:underline">Rapports et publications</Link></li>
+              <li><Link href="/a-propos" className="hover:text-ink hover:underline">Gouvernance</Link></li>
+              <li><Link href="/api/projets" className="hover:text-ink hover:underline">Données ouvertes des projets</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h2 className="mb-2.5 font-semibold text-ink">Nous joindre</h2>
+            <ul className="space-y-2">
+              <li>{s.address}</li>
+              {s.phone && <li><a href={`tel:${s.phone.replace(/\s/g, "")}`} className="hover:text-ink hover:underline">{s.phone}</a></li>}
+              {s.email && <li><a href={`mailto:${s.email}`} className="hover:text-ink hover:underline">{s.email}</a></li>}
+              <li><Link href="/contact" className="hover:text-ink hover:underline">Écrire à l'équipe</Link></li>
+              {socials.map(({ href, label }) => (
+                <li key={label}><a href={href} target="_blank" rel="noopener noreferrer" className="hover:text-ink hover:underline">{label}</a></li>
+              ))}
+            </ul>
+          </div>
         </div>
-        <div>
-          <h3 className="mb-4 text-sm font-semibold tracking-wider text-white uppercase">Navigation</h3>
-          <ul className="space-y-2 text-sm">
-            {NAV.map((n) => (
-              <li key={n.href}><Link href={n.href} className="hover:text-white">{n.label}</Link></li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h3 className="mb-4 text-sm font-semibold tracking-wider text-white uppercase">Contact</h3>
-          <ul className="space-y-3 text-sm">
-            <li className="flex gap-2"><MapPin className="mt-0.5 size-4 shrink-0 text-brand" />{s.address}</li>
-            {s.phone && <li className="flex gap-2"><Phone className="mt-0.5 size-4 shrink-0 text-brand" /><a href={`tel:${s.phone.replace(/\s/g, "")}`}>{s.phone}</a></li>}
-            {s.email && <li className="flex gap-2"><Mail className="mt-0.5 size-4 shrink-0 text-brand" /><a href={`mailto:${s.email}`}>{s.email}</a></li>}
-          </ul>
-        </div>
-      </div>
-      <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:px-6">
-          <span>© {new Date().getFullYear()} ORESADE – Tous droits réservés.</span>
-          <Link href="/console" className="hover:text-slate-300">Espace d'administration</Link>
+        <div className="flex flex-col gap-3 border-t border-hairline pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <Image src="/img/emblem.png" alt="" width={28} height={27} className="h-6 w-auto" />
+            <span>© {new Date().getFullYear()} ORESADE · Bukavu, Sud-Kivu, RD Congo</span>
+          </div>
+          <Link href="/console" className="hover:text-ink hover:underline">Espace équipe</Link>
         </div>
       </div>
     </footer>

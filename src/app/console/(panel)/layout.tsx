@@ -12,9 +12,9 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const user = await requireUser()
   const unread = await prisma.message.count({ where: { isRead: false } })
   return (
-    <div className="min-h-screen bg-muted/50">
+    <div className="min-h-screen bg-canvas">
       <ConsoleSidebar user={user} unread={unread} />
-      <div className="lg:pl-64">
+      <div className="lg:pl-[248px]">
         <main className="mx-auto max-w-6xl p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
       <Suspense><FlashFromQuery /></Suspense>

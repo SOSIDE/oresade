@@ -42,7 +42,7 @@ export default async function DashboardPage() {
       <PageHeader title={`Bonjour, ${user.name.split(" ")[0]}`} description="Vue d'ensemble du site de l'ORESADE.">
         <Button asChild variant="outline"><Link href="/console/articles/nouveau"><Plus /> Article</Link></Button>
         <Button asChild variant="outline"><Link href="/console/projets/nouveau"><Plus /> Projet</Link></Button>
-        <Button asChild className="bg-brand hover:bg-brand-dark"><Link href="/console/rapports/nouveau"><Upload /> Envoyer un rapport</Link></Button>
+        <Button asChild className="rounded-full bg-brand-dark hover:bg-[#005a8b]"><Link href="/console/rapports/nouveau"><Upload /> Envoyer un rapport</Link></Button>
       </PageHeader>
 
       {demoCount > 0 && (
@@ -54,21 +54,21 @@ export default async function DashboardPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map(({ label, value, sub, Icon, href }) => (
-          <Link key={label} href={href} className="rounded-xl border bg-card p-5 shadow-sm transition hover:shadow-md">
+          <Link key={label} href={href} className="rounded-2xl bg-white p-5 transition-colors hover:bg-white/70">
             <div className="flex items-center justify-between text-sm text-muted-foreground">{label}<Icon className="size-4 text-brand" /></div>
-            <div className="mt-2 text-3xl font-bold text-navy">{fmtNumber(value)}</div>
+            <div className="mt-2 text-3xl font-bold text-ink">{fmtNumber(value)}</div>
             <div className="text-xs text-muted-foreground">{sub}</div>
           </Link>
         ))}
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <div className="rounded-xl border bg-card p-4 shadow-sm">
-          <h2 className="mb-3 font-semibold text-navy">Carte des projets publiés</h2>
+        <div className="rounded-2xl bg-white p-4">
+          <h2 className="mb-3 font-semibold text-ink">Carte des projets publiés</h2>
           <ProjectsMap projects={mapProjects} center={[-2.85, 28.75]} zoom={8} height={320} />
         </div>
-        <div className="rounded-xl border bg-card p-5 shadow-sm">
-          <h2 className="mb-4 font-semibold text-navy">Projets par domaine</h2>
+        <div className="rounded-2xl bg-white p-5">
+          <h2 className="mb-4 font-semibold text-ink">Projets par domaine</h2>
           <div className="space-y-3">
             {DOMAIN_KEYS.map((k) => {
               const n = byDomain.find((d) => d.domain === k)?._count ?? 0
@@ -81,15 +81,15 @@ export default async function DashboardPage() {
             })}
           </div>
           <div className="mt-6 grid grid-cols-2 gap-3 border-t pt-4 text-sm">
-            <div><div className="text-muted-foreground">Bénéficiaires atteints</div><div className="text-lg font-bold text-navy">{fmtNumber(agg._sum.beneficiariesReached ?? 0)}</div></div>
-            <div><div className="text-muted-foreground">Budget total</div><div className="text-lg font-bold text-navy">{fmtNumber(agg._sum.budget ?? 0)} $</div></div>
+            <div><div className="text-muted-foreground">Bénéficiaires atteints</div><div className="text-lg font-bold text-ink">{fmtNumber(agg._sum.beneficiariesReached ?? 0)}</div></div>
+            <div><div className="text-muted-foreground">Budget total</div><div className="text-lg font-bold text-ink">{fmtNumber(agg._sum.budget ?? 0)} $</div></div>
           </div>
         </div>
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border bg-card p-5 shadow-sm">
-          <div className="mb-3 flex items-center justify-between"><h2 className="font-semibold text-navy">Derniers messages</h2><Link href="/console/messages" className="text-sm text-brand-dark">Tout voir</Link></div>
+        <div className="rounded-2xl bg-white p-5">
+          <div className="mb-3 flex items-center justify-between"><h2 className="font-semibold text-ink">Derniers messages</h2><Link href="/console/messages" className="text-sm text-brand-dark">Tout voir</Link></div>
           {lastMessages.length === 0 ? <p className="text-sm text-muted-foreground">Aucun message.</p> : (
             <ul className="divide-y text-sm">
               {lastMessages.map((m) => (
@@ -102,8 +102,8 @@ export default async function DashboardPage() {
             </ul>
           )}
         </div>
-        <div className="rounded-xl border bg-card p-5 shadow-sm">
-          <div className="mb-3 flex items-center justify-between"><h2 className="font-semibold text-navy">Derniers rapports</h2><Link href="/console/rapports" className="text-sm text-brand-dark">Tout voir</Link></div>
+        <div className="rounded-2xl bg-white p-5">
+          <div className="mb-3 flex items-center justify-between"><h2 className="font-semibold text-ink">Derniers rapports</h2><Link href="/console/rapports" className="text-sm text-brand-dark">Tout voir</Link></div>
           {lastReports.length === 0 ? <p className="text-sm text-muted-foreground">Aucun rapport envoyé.</p> : (
             <ul className="divide-y text-sm">
               {lastReports.map((r) => (

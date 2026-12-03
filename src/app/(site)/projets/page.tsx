@@ -14,8 +14,12 @@ export default async function ProjetsPage({ searchParams }: { searchParams: Prom
   const initialDomain = DOMAIN_KEYS.includes(domaine as Domain) ? (domaine as Domain) : undefined
   return (
     <>
-      <PageHero kicker="Projets & carte" title="Nos interventions sur le terrain" subtitle="Explorez nos projets par domaine, statut ou territoire, et consultez leurs données et rapports." />
-      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+      <PageHero
+        kicker="Projets & carte"
+        title="Où nous travaillons."
+        subtitle="Chaque point est un projet en cours ou terminé. Filtrez par domaine ou par territoire, puis ouvrez une fiche pour voir qui le finance, combien de personnes il touche et ses rapports."
+      />
+      <section className="mx-auto max-w-[1240px] px-3 pb-24 md:px-5">
         <ProjectsExplorer
           projects={projects}
           center={[Number(s.map_center_lat), Number(s.map_center_lng)]}

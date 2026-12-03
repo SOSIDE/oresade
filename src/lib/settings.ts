@@ -5,9 +5,9 @@ import { prisma } from "@/lib/prisma"
 export const DEFAULT_SETTINGS = {
   site_name: "ORESADE",
   site_fullname: "Organisation pour la Résilience, la Santé et le Développement Éducatif",
-  hero_title: "Ensemble, bâtissons des communautés résilientes au Sud-Kivu",
+  hero_title: "Au plus près des familles du Sud‑Kivu.",
   hero_text:
-    "L'ORESADE accompagne les communautés vulnérables à travers une approche intégrée, participative et inclusive, combinant l'assistance humanitaire d'urgence, le relèvement précoce et le développement durable.",
+    "Depuis Bukavu, l'ORESADE scolarise les enfants vulnérables, accompagne les survivantes de violences, relance les champs et aide les familles à épargner. Avec les communautés, jamais à leur place.",
   vision:
     "L'ORESADE rêve d'une société congolaise juste, solidaire et résiliente, où chaque communauté rurale et urbaine, en particulier les couches les plus vulnérables, jouit de ses droits fondamentaux, d'un accès équitable à l'éducation, aux soins de santé de qualité, à la sécurité alimentaire et à l'autonomie socio-économique dans un environnement préservé.",
   mission:
@@ -25,7 +25,7 @@ export const DEFAULT_SETTINGS = {
   map_center_lng: "28.75",
   map_zoom: "8",
   donate_text:
-    "Votre soutien permet de scolariser des enfants vulnérables, de prendre en charge des survivantes de violences et de relancer l'agriculture familiale.",
+    "Agences, fondations, entreprises ou particuliers : chaque partenariat finance des résultats concrets, suivis sur le terrain et publiés ici, rapport après rapport.",
 }
 
 export type SettingKey = keyof typeof DEFAULT_SETTINGS

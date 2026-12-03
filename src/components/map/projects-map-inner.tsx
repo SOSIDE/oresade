@@ -23,19 +23,40 @@ export function AutoResize({ onResize }: { onResize?: () => void }) {
   return null
 }
 
+/**
+ * Cadre la carte sur les projets, puis recadre à chaque changement de taille du conteneur
+ * (grille qui se met en place, rotation d'écran…) tant que le visiteur n'a pas touché à la carte.
+ */
 function FitBounds({ projects, fit }: { projects: MapProject[]; fit: boolean }) {
   const map = useMap()
   useEffect(() => {
     if (!fit || projects.length === 0) return
+    const el = map.getContainer()
+    let userMoved = false
+    let timer: ReturnType<typeof setTimeout> | undefined
     const doFit = () => {
       map.invalidateSize()
       const bounds = L.latLngBounds(projects.map((p) => [p.lat, p.lng] as [number, number]))
-      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 10 })
+      map.fitBounds(bounds, { padding: [48, 48], maxZoom: 10, animate: false })
     }
+    const schedule = () => {
+      if (userMoved) return
+      clearTimeout(timer)
+      timer = setTimeout(doFit, 120)
+    }
+    const markMoved = () => { userMoved = true }
     doFit()
-    // Second passage une fois la mise en page stabilisée
-    const t = setTimeout(doFit, 250)
-    return () => clearTimeout(t)
+    schedule()
+    const ro = new ResizeObserver(schedule)
+    ro.observe(el)
+    el.addEventListener("pointerdown", markMoved)
+    el.addEventListener("wheel", markMoved, { passive: true })
+    return () => {
+      clearTimeout(timer)
+      ro.disconnect()
+      el.removeEventListener("pointerdown", markMoved)
+      el.removeEventListener("wheel", markMoved)
+    }
   }, [projects, fit, map])
   return null
 }
@@ -68,10 +89,11 @@ export default function ProjectsMapInner({
   scrollWheelZoom?: boolean
 }) {
   return (
-    <MapContainer center={center} zoom={zoom} scrollWheelZoom={scrollWheelZoom} style={{ height, width: "100%" }} className="rounded-xl">
+    <MapContainer center={center} zoom={zoom} scrollWheelZoom={scrollWheelZoom} style={{ height, width: "100%" }}>
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        maxZoom={19}
       />
       <AutoResize />
       <FitBounds projects={projects} fit={fit} />
@@ -80,42 +102,35 @@ export default function ProjectsMapInner({
         const d = DOMAINS[p.domain]
         const active = selected?.id === p.id
         const reach = p.beneficiariesTarget ? Math.min(100, Math.round(((p.beneficiariesReached || 0) / p.beneficiariesTarget) * 100)) : null
+        const place = [p.locationName, p.territory].filter(Boolean).join(" · ")
         return (
           <CircleMarker
             key={p.id}
             center={[p.lat, p.lng]}
-            radius={active ? 13 : 10}
-            pathOptions={{ color: "#fff", weight: 2.5, fillColor: d.color, fillOpacity: 0.92 }}
+            radius={active ? 11 : 8}
+            pathOptions={{ color: "#fff", weight: 3, fillColor: d.color, fillOpacity: 1 }}
             eventHandlers={{ click: () => onSelect?.(p) }}
           >
             <Tooltip direction="top" offset={[0, -8]}>{p.title}</Tooltip>
-            <Popup minWidth={260} maxWidth={300}>
-              <div className="space-y-2 text-[13px] leading-snug">
-                <div className="flex items-center gap-2">
-                  <span className="inline-block size-2.5 rounded-full" style={{ background: d.color }} />
-                  <span className="font-semibold" style={{ color: d.color }}>{d.short}</span>
-                  <span className="ml-auto rounded bg-slate-100 px-1.5 py-0.5 text-[11px]">{PROJECT_STATUS[p.status]}</span>
+            <Popup minWidth={260} maxWidth={290}>
+              <div className="text-[13px] leading-snug text-[#1d1d1f]">
+                <div className="flex items-center justify-between gap-2 text-[12px]">
+                  <span className="flex items-center gap-1.5 font-medium text-[#6e6e73]"><span className="size-2 rounded-full" style={{ background: d.color }} />{d.short}</span>
+                  <span className="text-[#86868b]">{PROJECT_STATUS[p.status]}</span>
                 </div>
-                <div className="text-[15px] font-bold text-[#0b3c6e]">{p.title}</div>
-                <div className="text-slate-600">📍 {[p.locationName, p.territory].filter(Boolean).join(", ")}</div>
-                {p.summary && <p className="!my-1 text-slate-700">{p.summary}</p>}
-                <table className="w-full text-[12px]">
-                  <tbody>
-                    <tr><td className="pr-2 text-slate-500">Bailleur</td><td className="font-medium">{p.donor || "—"}</td></tr>
-                    <tr><td className="pr-2 text-slate-500">Budget</td><td className="font-medium">{fmtMoney(p.budget, p.currency)}</td></tr>
-                    <tr><td className="pr-2 text-slate-500">Bénéficiaires</td><td className="font-medium">{fmtNumber(p.beneficiariesReached)} / {fmtNumber(p.beneficiariesTarget)}</td></tr>
-                    {p.womenPct != null && <tr><td className="pr-2 text-slate-500">Femmes</td><td className="font-medium">{p.womenPct} %</td></tr>}
-                    <tr><td className="pr-2 text-slate-500">Rapports</td><td className="font-medium">{p.reportsCount}</td></tr>
-                  </tbody>
-                </table>
+                <div className="mt-2 text-[17px] leading-[1.2] font-semibold tracking-[-0.016em]">{p.title}</div>
+                {place && <div className="mt-1 text-[12px] text-[#6e6e73]">{place}</div>}
+                <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-[#e5e5ea] pt-3 text-[12px]">
+                  <div><dt className="text-[#86868b]">Bailleur</dt><dd className="font-medium">{p.donor || "—"}</dd></div>
+                  <div><dt className="text-[#86868b]">Budget</dt><dd className="font-medium">{fmtMoney(p.budget, p.currency)}</dd></div>
+                  <div><dt className="text-[#86868b]">Personnes touchées</dt><dd className="font-medium">{fmtNumber(p.beneficiariesReached)} / {fmtNumber(p.beneficiariesTarget)}</dd></div>
+                  <div><dt className="text-[#86868b]">Rapports</dt><dd className="font-medium">{p.reportsCount}{p.womenPct != null ? ` · ${p.womenPct} % femmes` : ""}</dd></div>
+                </dl>
                 {reach != null && (
-                  <div>
-                    <div className="h-1.5 w-full rounded bg-slate-200"><div className="h-1.5 rounded" style={{ width: `${reach}%`, background: d.color }} /></div>
-                    <div className="mt-0.5 text-[11px] text-slate-500">{reach} % de la cible atteinte</div>
-                  </div>
+                  <div className="mt-3 h-1 overflow-hidden rounded-full bg-black/[0.07]"><div className="h-full rounded-full" style={{ width: `${reach}%`, background: d.color }} /></div>
                 )}
-                <a href={`/projets/${p.slug}`} className="!text-white inline-block rounded bg-[#0b3c6e] px-3 py-1.5 text-[12px] font-semibold no-underline">
-                  Voir le projet →
+                <a href={`/projets/${p.slug}`} className="mt-3 inline-block text-[13px] font-medium !text-[#0068a0] hover:underline">
+                  Voir le projet ›
                 </a>
               </div>
             </Popup>

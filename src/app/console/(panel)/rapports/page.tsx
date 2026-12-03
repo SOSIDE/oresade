@@ -24,10 +24,10 @@ export default async function RapportsAdminPage({ searchParams }: { searchParams
   return (
     <>
       <PageHeader title="Rapports" description="Rapports et documents téléchargeables. Les rapports privés ne sont visibles que dans la console.">
-        <Button asChild className="bg-brand hover:bg-brand-dark"><Link href="/console/rapports/nouveau"><Upload /> Envoyer un rapport</Link></Button>
+        <Button asChild className="rounded-full bg-brand-dark hover:bg-[#005a8b]"><Link href="/console/rapports/nouveau"><Upload /> Envoyer un rapport</Link></Button>
       </PageHeader>
       <form className="mb-4 max-w-sm"><Input name="q" defaultValue={q} placeholder="Rechercher un rapport…" /></form>
-      <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
+      <div className="overflow-hidden rounded-2xl bg-white">
         <Table>
           <TableHeader>
             <TableRow><TableHead>Rapport</TableHead><TableHead>Catégorie</TableHead><TableHead>Projet</TableHead><TableHead>Fichier</TableHead><TableHead className="text-center">Téléch.</TableHead><TableHead className="w-32 text-right">Actions</TableHead></TableRow>
@@ -37,7 +37,7 @@ export default async function RapportsAdminPage({ searchParams }: { searchParams
             {reports.map((r) => (
               <TableRow key={r.id}>
                 <TableCell className="max-w-xs">
-                  <div className="flex items-center gap-1.5 font-medium text-navy">{r.visibility === "PRIVE" && <Lock className="size-3.5 text-amber-600" aria-label="Privé" />}{r.title}</div>
+                  <div className="flex items-center gap-1.5 font-medium text-ink">{r.visibility === "PRIVE" && <Lock className="size-3.5 text-amber-600" aria-label="Privé" />}{r.title}</div>
                   <div className="text-xs text-muted-foreground">{r.year ?? "—"} · envoyé le {fmtDate(r.createdAt)}{r.uploadedBy && ` par ${r.uploadedBy.name}`}</div>
                 </TableCell>
                 <TableCell><Badge variant="secondary">{REPORT_CATEGORY[r.category]}</Badge></TableCell>

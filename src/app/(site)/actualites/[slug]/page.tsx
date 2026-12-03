@@ -2,8 +2,6 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, CalendarDays } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
 import { Markdown } from "@/components/markdown"
 import { ArticleCard } from "@/components/site/blocks"
 import { prisma } from "@/lib/prisma"
@@ -29,31 +27,32 @@ export default async function ArticlePage({ params }: Props) {
   })
   return (
     <article>
-      <header className="bg-navy text-white">
-        <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 md:py-16">
-          <Link href="/actualites" className="mb-6 inline-flex items-center gap-1 text-sm text-sky-100 hover:text-white"><ArrowLeft className="size-4" /> Actualités</Link>
-          <div className="mb-4 flex items-center gap-3 text-sm text-slate-300">
-            <Badge className="bg-brand">{a.category}</Badge>
-            <span className="flex items-center gap-1"><CalendarDays className="size-4" />{fmtDate(a.publishedAt)}</span>
-            {a.author && <span>· {a.author.name}</span>}
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{a.title}</h1>
-          {a.excerpt && <p className="mt-4 text-lg text-slate-300">{a.excerpt}</p>}
-        </div>
+      <header className="mx-auto max-w-[760px] px-5 pt-10 md:pt-14">
+        <Link href="/actualites" className="link-more text-[14px]">‹ Actualités</Link>
+        <p className="mt-10 text-[14px] text-ink-2">
+          <span className="font-semibold text-ink">{a.category}</span>
+          <span className="mx-1.5 text-ink-3">·</span>
+          <time dateTime={a.publishedAt?.toISOString()}>{fmtDate(a.publishedAt)}</time>
+        </p>
+        <h1 className="mt-3 text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.07] font-semibold tracking-[-0.032em] text-ink">{a.title}</h1>
+        {a.excerpt && <p className="t-lead mt-5">{a.excerpt}</p>}
+        {a.author && <p className="mt-6 text-[14px] text-ink-2">Par {a.author.name}</p>}
       </header>
-      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-        {a.coverUrl && (
-          <div className="relative mb-8 aspect-[16/9] overflow-hidden rounded-xl">
-            <Image src={a.coverUrl} alt="" fill priority sizes="768px" className="object-cover" />
+      {a.coverUrl && (
+        <div className="mx-auto mt-10 max-w-[1080px] px-3 md:px-5">
+          <div className="relative aspect-[16/9] overflow-hidden rounded-[28px] bg-canvas">
+            <Image src={a.coverUrl} alt="" fill priority sizes="1080px" className="object-cover" />
           </div>
-        )}
+        </div>
+      )}
+      <div className="mx-auto max-w-[680px] px-5 pt-10 pb-20">
         <Markdown>{a.body}</Markdown>
       </div>
       {others.length > 0 && (
-        <section className="bg-muted/60 py-14">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <h2 className="mb-6 text-2xl font-bold text-navy">À lire aussi</h2>
-            <div className="grid gap-6 md:grid-cols-3">{others.map((o) => <ArticleCard key={o.id} a={o} />)}</div>
+        <section className="bg-canvas py-20">
+          <div className="mx-auto max-w-[1080px] px-5">
+            <h2 className="t-headline mb-10 text-ink">À lire aussi.</h2>
+            <div className="grid gap-5 md:grid-cols-3">{others.map((o) => <ArticleCard key={o.id} a={o} tone="white" />)}</div>
           </div>
         </section>
       )}

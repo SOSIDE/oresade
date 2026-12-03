@@ -24,10 +24,10 @@ export default async function ProjetsAdminPage({ searchParams }: { searchParams:
   return (
     <>
       <PageHeader title="Projets" description="Projets affichés sur la carte et dans la liste publique.">
-        <Button asChild className="bg-brand hover:bg-brand-dark"><Link href="/console/projets/nouveau"><Plus /> Nouveau projet</Link></Button>
+        <Button asChild className="rounded-full bg-brand-dark hover:bg-[#005a8b]"><Link href="/console/projets/nouveau"><Plus /> Nouveau projet</Link></Button>
       </PageHeader>
       <form className="mb-4 max-w-sm"><Input name="q" defaultValue={q} placeholder="Titre, bailleur, territoire…" /></form>
-      <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
+      <div className="overflow-hidden rounded-2xl bg-white">
         <Table>
           <TableHeader>
             <TableRow><TableHead>Projet</TableHead><TableHead>Domaine</TableHead><TableHead>Statut</TableHead><TableHead className="text-right">Budget</TableHead><TableHead className="text-right">Bénéf. atteints</TableHead><TableHead className="text-center">Rapports</TableHead><TableHead className="w-32 text-right">Actions</TableHead></TableRow>
@@ -37,7 +37,7 @@ export default async function ProjetsAdminPage({ searchParams }: { searchParams:
             {projects.map((p) => (
               <TableRow key={p.id}>
                 <TableCell className="max-w-xs">
-                  <Link href={`/console/projets/${p.id}`} className="font-medium text-navy hover:underline">{p.title}</Link>
+                  <Link href={`/console/projets/${p.id}`} className="font-medium text-ink hover:underline">{p.title}</Link>
                   <div className="flex items-center gap-1 text-xs text-muted-foreground">
                     {p.lat == null && <MapPinOff className="size-3 text-amber-600" aria-label="Non localisé" />}
                     {[p.locationName, p.territory].filter(Boolean).join(", ") || "Non localisé"}

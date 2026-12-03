@@ -23,8 +23,8 @@ export default function LocationPickerInner({
 }) {
   const center: [number, number] = lat != null && lng != null ? [lat, lng] : [-2.85, 28.75]
   return (
-    <MapContainer center={center} zoom={lat != null ? 10 : 8} style={{ height: 340, width: "100%" }} className="rounded-lg border">
-      <TileLayer attribution='&copy; OpenStreetMap' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+    <MapContainer center={center} zoom={lat != null ? 10 : 8} style={{ height: 340, width: "100%" }} className="rounded-xl">
+      <TileLayer attribution='&copy; OpenStreetMap' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
       <AutoResize />
       <ClickHandler onPick={onPick} />
       {lat != null && lng != null && (

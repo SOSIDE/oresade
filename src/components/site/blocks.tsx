@@ -1,86 +1,131 @@
 import Image from "next/image"
 import Link from "next/link"
-import { CalendarDays, MapPin, Users } from "lucide-react"
 import type { Article, Project } from "@prisma/client"
-import { Badge } from "@/components/ui/badge"
+import { StaticMap } from "@/components/map/static-map"
 import { DOMAINS, PROJECT_STATUS } from "@/lib/constants"
 import { fmtDate, fmtNumber } from "@/lib/format"
+import { cn } from "@/lib/utils"
 
-export function PageHero({ title, subtitle, kicker }: { title: string; subtitle?: string; kicker?: string }) {
+/** En-tête de page : clair, aéré, aligné à gauche. */
+export function PageHero({ title, subtitle, kicker, children }: { title: string; subtitle?: string; kicker?: string; children?: React.ReactNode }) {
   return (
-    <section className="relative overflow-hidden bg-navy text-white">
-      <div className="absolute -top-24 -right-24 size-96 rounded-full bg-brand/30 blur-3xl" />
-      <Image src="/img/emblem_blanc.png" alt="" width={260} height={247} className="absolute -right-10 -bottom-16 w-72 opacity-[0.07]" aria-hidden />
-      <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20">
-        {kicker && <p className="mb-3 text-sm font-semibold tracking-widest text-brand uppercase">{kicker}</p>}
-        <h1 className="max-w-3xl text-3xl font-bold tracking-tight md:text-5xl">{title}</h1>
-        {subtitle && <p className="mt-4 max-w-2xl text-lg text-slate-300">{subtitle}</p>}
-      </div>
+    <section className="mx-auto max-w-[1080px] px-5 pt-16 pb-10 md:pt-24 md:pb-14">
+      {kicker && <p className="t-eyebrow mb-3 text-brand-dark">{kicker}</p>}
+      <h1 className="t-hero max-w-[16ch] text-ink">{title}</h1>
+      {subtitle && <p className="t-lead mt-5 max-w-[42rem]">{subtitle}</p>}
+      {children && <div className="mt-8">{children}</div>}
     </section>
   )
 }
 
-export function SectionTitle({ kicker, title, children }: { kicker?: string; title: string; children?: React.ReactNode }) {
+export function SectionTitle({ kicker, title, children, center }: { kicker?: string; title: string; children?: React.ReactNode; center?: boolean }) {
   return (
-    <div className="mb-10 max-w-3xl">
-      {kicker && <p className="mb-2 text-sm font-semibold tracking-widest text-brand uppercase">{kicker}</p>}
-      <h2 className="text-3xl font-bold tracking-tight text-navy md:text-4xl">{title}</h2>
-      {children && <p className="mt-3 text-lg text-muted-foreground">{children}</p>}
+    <div className={cn("mb-10 max-w-[44rem] md:mb-14", center && "mx-auto text-center")}>
+      {kicker && <p className="t-eyebrow mb-2 text-brand-dark">{kicker}</p>}
+      <h2 className="t-headline text-ink">{title}</h2>
+      {children && <p className="t-lead mt-4">{children}</p>}
     </div>
   )
 }
 
-export function DomainBadge({ domain }: { domain: Project["domain"] }) {
+/** Domaine : simple pastille de couleur + libellé (pas de badge plein). */
+export function DomainTag({ domain, className }: { domain: Project["domain"]; className?: string }) {
   const d = DOMAINS[domain]
   return (
-    <Badge className="border-0 text-white" style={{ background: d.color }}>
+    <span className={cn("inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-2", className)}>
+      <span className="size-2 rounded-full" style={{ background: d.color }} aria-hidden />
       {d.short}
-    </Badge>
+    </span>
+  )
+}
+/** @deprecated conservé pour compatibilité */
+export const DomainBadge = DomainTag
+
+export function StatusText({ status }: { status: Project["status"] }) {
+  return <span className="text-[13px] text-ink-3">{PROJECT_STATUS[status]}</span>
+}
+
+/** Fine jauge de progression, à la couleur du domaine. */
+export function Reach({ reached, target, color }: { reached: number | null; target: number | null; color: string }) {
+  if (!target) return null
+  const pct = Math.min(100, Math.round(((reached || 0) / target) * 100))
+  return (
+    <div>
+      <div className="mb-1.5 flex items-baseline justify-between gap-3 text-[13px]">
+        <span className="text-ink"><span className="font-semibold">{fmtNumber(reached ?? 0)}</span> <span className="text-ink-2">sur {fmtNumber(target)} personnes</span></span>
+        <span className="text-ink-3">{pct} %</span>
+      </div>
+      <div className="h-1 overflow-hidden rounded-full bg-black/[0.07]" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+        <div className="h-full rounded-full" style={{ width: `${pct}%`, background: color }} />
+      </div>
+    </div>
   )
 }
 
-export function ProjectCard({ p }: { p: Project }) {
+export function ProjectCard({ p, tone = "canvas" }: { p: Project; tone?: "canvas" | "white" }) {
   const d = DOMAINS[p.domain]
+  const place = [p.locationName, p.territory].filter(Boolean).join(" · ")
   return (
-    <Link href={`/projets/${p.slug}`} className="group flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-      <div className="relative aspect-[16/9] overflow-hidden" style={{ background: `linear-gradient(135deg, ${d.color}, #0b3c6e)` }}>
+    <Link
+      href={`/projets/${p.slug}`}
+      className={cn(
+        "group flex flex-col overflow-hidden rounded-[28px] outline-none focus-visible:ring-2 focus-visible:ring-brand",
+        tone === "canvas" ? "bg-canvas" : "bg-white",
+      )}
+    >
+      <div className="relative aspect-[16/10] overflow-hidden">
         {p.coverUrl ? (
-          <Image src={p.coverUrl} alt="" fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover transition group-hover:scale-105" />
+          <Image src={p.coverUrl} alt="" fill sizes="(min-width: 1024px) 360px, 100vw" className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+        ) : p.lat != null && p.lng != null ? (
+          <StaticMap lat={p.lat} lng={p.lng} zoom={9} color={d.color} label={p.territory} className="size-full transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
         ) : (
-          <Image src="/img/emblem_blanc.png" alt="" width={120} height={114} className="absolute top-1/2 left-1/2 w-24 -translate-1/2 opacity-30" />
+          <div className="flex size-full items-end p-6" style={{ background: `${d.color}14` }}>
+            <span className="text-[15px] font-medium" style={{ color: d.color }}>{d.label}</span>
+          </div>
         )}
-        <div className="absolute top-3 left-3 flex gap-2">
-          <DomainBadge domain={p.domain} />
-          <Badge variant="secondary">{PROJECT_STATUS[p.status]}</Badge>
-        </div>
       </div>
-      <div className="flex flex-1 flex-col gap-2 p-5">
-        <h3 className="text-lg leading-snug font-semibold text-navy group-hover:text-brand-dark">{p.title}</h3>
-        {p.summary && <p className="line-clamp-3 text-sm text-muted-foreground">{p.summary}</p>}
-        <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-2 text-xs text-slate-500">
-          {(p.locationName || p.territory) && <span className="flex items-center gap-1"><MapPin className="size-3.5" />{p.locationName || p.territory}</span>}
-          {p.beneficiariesTarget != null && <span className="flex items-center gap-1"><Users className="size-3.5" />{fmtNumber(p.beneficiariesTarget)} bénéficiaires</span>}
+      <div className="flex flex-1 flex-col gap-3 p-6 pt-5">
+        <div className="flex items-center justify-between gap-3">
+          <DomainTag domain={p.domain} />
+          <StatusText status={p.status} />
+        </div>
+        <h3 className="t-title text-ink">{p.title}</h3>
+        {p.summary && <p className="line-clamp-2 text-[15px] leading-[1.45] text-ink-2">{p.summary}</p>}
+        <div className="mt-auto space-y-4 pt-3">
+          <Reach reached={p.beneficiariesReached} target={p.beneficiariesTarget} color={d.color} />
+          <div className="flex items-center justify-between text-[13px]">
+            <span className="truncate text-ink-3">{place}</span>
+            <span className="link-more shrink-0 group-hover:underline">En savoir plus ›</span>
+          </div>
         </div>
       </div>
     </Link>
   )
 }
 
-export function ArticleCard({ a }: { a: Article }) {
+export function ArticleCard({ a, tone = "canvas", featured }: { a: Article; tone?: "canvas" | "white"; featured?: boolean }) {
   return (
-    <Link href={`/actualites/${a.slug}`} className="group flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-      <div className="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-brand to-navy">
-        {a.coverUrl ? (
-          <Image src={a.coverUrl} alt="" fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover transition group-hover:scale-105" />
-        ) : (
-          <Image src="/img/emblem_blanc.png" alt="" width={120} height={114} className="absolute top-1/2 left-1/2 w-24 -translate-1/2 opacity-30" />
-        )}
-        <Badge className="absolute top-3 left-3 bg-white text-navy">{a.category}</Badge>
-      </div>
-      <div className="flex flex-1 flex-col gap-2 p-5">
-        <span className="flex items-center gap-1 text-xs text-slate-500"><CalendarDays className="size-3.5" />{fmtDate(a.publishedAt)}</span>
-        <h3 className="text-lg leading-snug font-semibold text-navy group-hover:text-brand-dark">{a.title}</h3>
-        {a.excerpt && <p className="line-clamp-3 text-sm text-muted-foreground">{a.excerpt}</p>}
+    <Link
+      href={`/actualites/${a.slug}`}
+      className={cn(
+        "group flex flex-col overflow-hidden rounded-[28px] outline-none focus-visible:ring-2 focus-visible:ring-brand",
+        tone === "canvas" ? "bg-canvas" : "bg-white",
+      )}
+    >
+      {a.coverUrl && (
+        <div className="relative aspect-[16/10] overflow-hidden">
+          <Image src={a.coverUrl} alt="" fill sizes="(min-width: 1024px) 360px, 100vw" className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+        </div>
+      )}
+      <div className={cn("flex flex-1 flex-col p-6 md:p-7", !a.coverUrl && "min-h-[260px]")}>
+        <p className="text-[13px] text-ink-2">
+          <span className="font-semibold text-ink">{a.category}</span>
+          <span className="mx-1.5 text-ink-3">·</span>
+          <time dateTime={a.publishedAt?.toISOString()}>{fmtDate(a.publishedAt)}</time>
+        </p>
+        <h3 className={cn("mt-3 text-ink", !a.coverUrl || featured ? "text-[26px] leading-[1.15] font-semibold tracking-[-0.022em]" : "t-title")}>{a.title}</h3>
+        {a.excerpt && <p className="mt-3 line-clamp-3 text-[15px] leading-[1.5] text-ink-2">{a.excerpt}</p>}
+        <span className="link-more mt-auto pt-6 text-[15px] group-hover:underline">Lire l'article ›</span>
       </div>
     </Link>
   )

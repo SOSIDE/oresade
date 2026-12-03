@@ -18,7 +18,7 @@ export default async function UsersPage() {
   return (
     <>
       <PageHeader title="Utilisateurs" description="Comptes ayant accès à la console d'administration." />
-      <div className="mb-6 overflow-hidden rounded-xl border bg-card shadow-sm">
+      <div className="mb-6 overflow-hidden rounded-2xl bg-white">
         <Table>
           <TableHeader><TableRow><TableHead>Nom</TableHead><TableHead>E-mail</TableHead><TableHead>Rôle</TableHead><TableHead>Dernière connexion</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
           <TableBody>

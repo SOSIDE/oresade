@@ -108,7 +108,7 @@ export function FileUpload({
           {kind === "image" ? (
             <div className="relative h-16 w-24 overflow-hidden rounded bg-muted"><Image src={file.url} alt="" fill sizes="96px" className="object-cover" /></div>
           ) : (
-            <div className="flex size-12 items-center justify-center rounded bg-brand-light text-navy"><FileText className="size-5" /></div>
+            <div className="flex size-12 items-center justify-center rounded bg-brand-light text-ink"><FileText className="size-5" /></div>
           )}
           <div className="min-w-0 flex-1 text-sm">
             <div className="truncate font-medium">{file.originalName || file.url.split("/").pop()}</div>

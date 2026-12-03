@@ -17,11 +17,11 @@ export default async function MessagesPage() {
     <>
       <PageHeader title="Messages" description="Messages reçus via le formulaire de contact du site." />
       {messages.length === 0 ? (
-        <p className="rounded-xl border bg-card py-16 text-center text-muted-foreground">Aucun message pour le moment.</p>
+        <p className="rounded-2xl bg-white py-16 text-center text-muted-foreground">Aucun message pour le moment.</p>
       ) : (
         <div className="space-y-3">
           {messages.map((m) => (
-            <details key={m.id} className={cn("group rounded-xl border bg-card shadow-sm", !m.isRead && "border-l-4 border-l-brand")}>
+            <details key={m.id} className={cn("group rounded-2xl bg-white", !m.isRead && "ring-1 ring-brand/30")}>
               <summary className="flex cursor-pointer list-none items-center gap-3 p-4">
                 {m.isRead ? <MailOpen className="size-5 text-muted-foreground" /> : <Mail className="size-5 text-brand" />}
                 <div className="min-w-0 flex-1">
@@ -34,7 +34,7 @@ export default async function MessagesPage() {
                 <p className="text-sm whitespace-pre-wrap">{m.body}</p>
                 {m.phone && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Phone className="size-4" />{m.phone}</p>}
                 <div className="flex flex-wrap gap-2">
-                  <Button asChild size="sm" className="bg-navy"><a href={`mailto:${m.email}?subject=${encodeURIComponent("Re: " + (m.subject || "Votre message à l'ORESADE"))}`}><Reply /> Répondre par e-mail</a></Button>
+                  <Button asChild size="sm" className="rounded-full bg-brand-dark"><a href={`mailto:${m.email}?subject=${encodeURIComponent("Re: " + (m.subject || "Votre message à l'ORESADE"))}`}><Reply /> Répondre par e-mail</a></Button>
                   <form action={toggleRead.bind(null, m.id, !m.isRead)}>
                     <Button type="submit" size="sm" variant="outline">{m.isRead ? "Marquer non lu" : "Marquer comme lu"}</Button>
                   </form>

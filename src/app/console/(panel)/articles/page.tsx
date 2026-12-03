@@ -23,10 +23,10 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHeader title="Articles" description="Actualités, témoignages, communiqués et événements.">
-        <Button asChild className="bg-brand hover:bg-brand-dark"><Link href="/console/articles/nouveau"><Plus /> Nouvel article</Link></Button>
+        <Button asChild className="rounded-full bg-brand-dark hover:bg-[#005a8b]"><Link href="/console/articles/nouveau"><Plus /> Nouvel article</Link></Button>
       </PageHeader>
       <form className="mb-4 max-w-sm"><Input name="q" defaultValue={q} placeholder="Rechercher un article…" /></form>
-      <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
+      <div className="overflow-hidden rounded-2xl bg-white">
         <Table>
           <TableHeader>
             <TableRow><TableHead>Titre</TableHead><TableHead>Catégorie</TableHead><TableHead>Statut</TableHead><TableHead>Publication</TableHead><TableHead className="w-32 text-right">Actions</TableHead></TableRow>
@@ -38,7 +38,7 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
               return (
                 <TableRow key={a.id}>
                   <TableCell className="max-w-sm">
-                    <Link href={`/console/articles/${a.id}`} className="font-medium text-navy hover:underline">{a.title}</Link>
+                    <Link href={`/console/articles/${a.id}`} className="font-medium text-ink hover:underline">{a.title}</Link>
                     <div className="text-xs text-muted-foreground">{a.author?.name ?? "—"}{a.isDemo && " · démo"}</div>
                   </TableCell>
                   <TableCell>{a.category}</TableCell>

@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button"
 export function SubmitButton({ children = "Enregistrer" }: { children?: React.ReactNode }) {
   const { pending } = useFormStatus()
   return (
-    <Button type="submit" disabled={pending} className="bg-navy hover:bg-navy-dark">
+    <Button type="submit" disabled={pending} className="rounded-full bg-brand-dark hover:bg-[#005a8b]">
       {pending ? <Loader2 className="animate-spin" /> : <Save />} {pending ? "Enregistrement…" : children}
     </Button>
   )

@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRight, BookOpen, CheckCircle2, HeartPulse, Leaf, PiggyBank, Sprout } from "lucide-react"
+import { BookOpen, HeartPulse, Leaf, PiggyBank, Sprout } from "lucide-react"
 import { PageHero } from "@/components/site/blocks"
 import { prisma } from "@/lib/prisma"
 import { DOMAINS, DOMAIN_KEYS } from "@/lib/constants"
@@ -43,34 +43,37 @@ export default async function DomainesPage() {
   const countOf = (k: string) => counts.find((c) => c.domain === k)?._count ?? 0
   return (
     <>
-      <PageHero kicker="Domaines d'intervention" title="Cinq domaines stratégiques interconnectés" subtitle="De l'assistance d'urgence au développement durable, une réponse intégrée aux besoins des communautés." />
-      <div className="mx-auto max-w-7xl space-y-8 px-4 py-14 sm:px-6">
-        {DOMAIN_KEYS.map((k, i) => {
+      <PageHero
+        kicker="Domaines d'intervention"
+        title="Cinq domaines, une même famille."
+        subtitle="Un enfant qui mange à sa faim apprend mieux. Une mère qui épargne paie l'école. Un champ bien tenu protège la colline. C'est pourquoi nous travaillons sur les cinq à la fois."
+      />
+      <div className="mx-auto max-w-[1080px] space-y-4 px-5 pb-24">
+        {DOMAIN_KEYS.map((k) => {
           const d = DOMAINS[k]
           const Icon = ICONS[k]
+          const n = countOf(k)
           return (
-            <section key={k} id={k.toLowerCase()} className="grid overflow-hidden rounded-2xl border bg-card shadow-sm md:grid-cols-[280px_1fr]">
-              <div className="flex flex-col justify-between gap-6 p-8 text-white" style={{ background: d.color }}>
-                <div>
-                  <span className="text-sm font-semibold opacity-80">Domaine {i + 1}</span>
-                  <Icon className="mt-3 size-12" />
-                </div>
-                <div>
-                  <div className="text-4xl font-bold">{countOf(k)}</div>
-                  <div className="text-sm opacity-90">projet(s)</div>
+            <section key={k} id={k.toLowerCase()} className="grid gap-8 rounded-[28px] bg-canvas p-8 md:grid-cols-[1fr_1.3fr] md:p-12">
+              <div className="flex flex-col">
+                <Icon className="size-9" strokeWidth={1.5} style={{ color: d.color }} aria-hidden />
+                <h2 className="mt-6 text-[32px] leading-[1.1] font-semibold tracking-[-0.026em] text-ink">{d.label}</h2>
+                <p className="mt-4 text-[17px] leading-[1.5] text-ink-2">{d.description}</p>
+                <div className="mt-auto flex items-baseline gap-5 pt-8">
+                  <span className="text-[15px] text-ink-2"><span className="text-[32px] font-semibold tracking-[-0.024em] text-ink">{n}</span> projet{n > 1 ? "s" : ""}</span>
+                  <Link href={`/projets?domaine=${k}`} className="link-more text-[17px]">Voir sur la carte ›</Link>
                 </div>
               </div>
-              <div className="p-8">
-                <h2 className="text-2xl font-bold text-navy">{d.label}</h2>
-                <p className="mt-2 text-muted-foreground">{d.description}</p>
-                <ul className="mt-5 space-y-2.5">
+              <div className="rounded-2xl bg-white p-6 md:p-8">
+                <h3 className="text-[13px] font-semibold text-ink-2">Nos objectifs</h3>
+                <ul className="mt-2">
                   {OBJECTIVES[k].map((o) => (
-                    <li key={o} className="flex gap-2 text-sm text-slate-700"><CheckCircle2 className="mt-0.5 size-4 shrink-0" style={{ color: d.color }} />{o}</li>
+                    <li key={o} className="flex gap-3 border-b border-border py-3.5 text-[15px] leading-[1.5] text-ink last:border-0">
+                      <span className="mt-2 size-1.5 shrink-0 rounded-full" style={{ background: d.color }} aria-hidden />
+                      {o}
+                    </li>
                   ))}
                 </ul>
-                <Link href={`/projets?domaine=${k}`} className="mt-6 inline-flex items-center gap-1 text-sm font-semibold" style={{ color: d.color }}>
-                  Voir les projets sur la carte <ArrowRight className="size-4" />
-                </Link>
               </div>
             </section>
           )
